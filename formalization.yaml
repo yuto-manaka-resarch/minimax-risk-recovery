@@ -1,0 +1,124 @@
+version: "v0.4"
+
+project:
+  name: "Minimax risk and recovery in sequential experiments"
+  description: >-
+    An experimenter may decide when to stop sampling by inspecting the full
+    observations. Under a mixture condition and a uniform bound on the mean
+    sample size, the optimal worst-case squared error for estimating one event
+    probability determines the law of the sample size. Under an additional
+    closure condition, a small excess risk guarantees a high probability of
+    simulating the entire reference sample exactly. This project formalizes
+    Theorem 2.3 of Yuto Manaka's preprint.
+  authors: ["Yuto Manaka"]
+  responsible_maintainers: ["Yuto Manaka"]
+  license: "CC-BY-4.0"
+
+classification:
+  arxiv: ["stat.TH", "math.ST"]
+  msc2020: ["62L12", "62C20", "62B15", "62C05", "41A17"]
+
+sources:
+  - title: "What a single minimax risk reveals about a sequential experiment"
+    authors: ["Yuto Manaka"]
+    id: "https://hexagonmath.org/2612.11781v1"
+    type: paper
+    location: "Theorem 2.3 (Risk and recovery), p. 5. See Definitions 2.1 and 2.2 and equation (5.4)."
+    relationship: formalizes
+    license: "CC-BY-4.0"
+    note: >-
+      The mathematical statement and proof are from hexagon:2612.11781v1.
+      The comparison isolates one result from that work.
+
+related_formalizations:
+  - id: "https://hexagonmath.org/src/2612.11781v1/files"
+    relationship: adapts
+    note: >-
+      This repository adapts the proof and its dependencies from the Lean
+      supplement to the same preprint. See anc/PaperMain.lean and the
+      correspondence recorded in anc/TheoremMap.json.
+
+status:
+  scope: >-
+    The sole comparison target is PaperMain.theorem_two_three. The explicit
+    coefficient is an upper bound. Sharp constants, the separate specializations
+    to the two full models, the other theorems of the paper and the Python
+    computations are outside this comparison. For this declaration the
+    original supplement's anc/Axioms.log records propext, Classical.choice
+    and Quot.sound. That log applies to the original development.
+  main_results:
+    - declaration: PaperMain.theorem_two_three
+      file: Solution.lean
+
+automation:
+  methods:
+    - method: agent
+      framework: "OpenAI ChatGPT"
+      tool_setup: >-
+        The author directed the research and selected its goals. OpenAI
+        assistants contributed to the mathematical arguments, literature
+        searches, manuscript, Lean proofs and computational checks.
+    - method: agent
+      framework: "OpenAI Codex"
+      tool_setup: >-
+        Coding agents traced dependencies, adapted the Lean sources, prepared
+        the comparison statement and metadata and checked the correspondence
+        between the formal statement and the preprint.
+  notes: >-
+    Exact model versions and resource usage across the original development
+    were not recorded here.
+
+review:
+  status: agent-reviewed
+  reviewers: ["OpenAI coding agents"]
+  notes: >-
+    Agents compared the selected declaration, its definitions and its scope
+    with the published statement. The Hexagon record reports partial human
+    review of the original contribution. No independent human review of this
+    comparison or of the entire proof is claimed.
+
+fidelity:
+  divergences: >-
+    The line condition is built into LineModel.Model. Recovery uses the abstract
+    hypothesis Bridge.Saturated, which holds for the two full models in the
+    paper. The budget is expressed through all finite tail sums. The stopped
+    record includes the independent seed and stores each finite row newest
+    first, a measurable reversal of the order in the paper. The reference risk
+    retains the coin, whereas the reference output drops it. The length
+    determines the coin. Estimators are measurable functions with values in
+    [0,1]. The reduction from further randomized estimators is separate.
+    Decomposition carriers are in the maximum of the seed and observation
+    universes. At an integer budget the zero-weight term in the maximum
+    defining the coefficient evaluates to zero by Lean's division convention.
+
+alignment:
+  namespace: PaperMain
+  statements:
+    - source: "Theorem 2.3 (Risk and recovery)"
+      lean: PaperMain.theorem_two_three
+      module: Solution
+      note: >-
+        Fix a measurable event A and a nonempty family of laws for independent
+        identically distributed observations. Each law P must belong to a
+        segment of admissible mixtures between laws giving A probability zero
+        and one. For a positive budget B take r < B <= r+1 with r a natural
+        number and w = B-r. The reference design chooses r or r+1 observations,
+        independently of the data, with probabilities 1-w and w. The theorem
+        calibrates the reference risk V and establishes feasibility. Every
+        design with mean length at most B under every P has minimax squared
+        error R for estimating P(A) at least V. Equality holds exactly when
+        its length has the reference distribution under every P. The excess
+        risk d = R-V satisfies d <= (1/4-V) tExt, where tExt is the infimal
+        failure probability of exact extraction. A common kernel on the
+        stopped record must give the reference law on success, with the same
+        success probability under every P.
+        Suppose in addition that the family contains every probability law
+        absolutely continuous with respect to any member. Then equality of
+        risks is equivalent to each of mutual simulation, zero-failure
+        extraction, tExt = 0 and tDec = 0. Here tDec is the infimal failure
+        probability for a reversible decomposition. Its two observable
+        branches together allow a common kernel to reconstruct the stopped
+        law. The residual branch has a common nonnegative cost with expectation
+        at most B under every residual law. With K as in PaperMain.K, a
+        decomposition exists at q = min(1,K d), and tExt <= tDec <= q.
+        The simulations reproduce laws at termination.
